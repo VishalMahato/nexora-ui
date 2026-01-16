@@ -90,6 +90,14 @@ export const api = {
         return res.json();
     },
 
+    async startRun(runId: string) {
+        const res = await fetchWithLog(`${BASE_URL}/runs/${runId}/start`, {
+            method: "POST",
+        });
+        if (!res.ok) throw new Error("Start run failed");
+        return res.json();
+    },
+
     async executeRun(runId: string) {
         const res = await fetchWithLog(`${BASE_URL}/runs/${runId}/execute`, {
             method: "POST",

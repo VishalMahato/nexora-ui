@@ -26,7 +26,30 @@ export function useRunEvents(runId: string | null) {
                 // 1. Handle Step Updates (Timeline)
                 if (data.type === "run_step") {
                     const steps = useRunStore.getState().steps;
-                    const existingStep = steps.find(s => s.label === (data.summary || data.step));
+                    // FIX: Find by ID (stable node name) not Label (which changes)
+                    const existingStep = steps.find(s => s.id === data.step);
+
+                    // Helper to map backend node names to friendly Agent names
+                    const getAgentName = (node: string) => {
+                        const map: Record<string, string> = {
+                            "INPUT_NORMALIZE": "Intent Analysis",
+                            "PRECHECK": "Safety Pre-check",
+                            "WALLET_SNAPSHOT": "Wallet Inspector",
+                            "PLAN_TX": "Planning Agent",
+                            "BUILD_TXS": "Transaction Builder",
+                            "SIMULATE_TXS": "Simulation Engine",
+                            "POLICY_EVAL": "Policy Guardian",
+                            "SECURITY_EVAL": "Security Auditor",
+                            "JUDGE_AGENT": "Final Judge",
+                            "REPAIR_ROUTER": "Recovery Manager",
+                            "REPAIR_PLAN_TX": "Plan Refinement",
+                            "CLARIFY": "Clarification Required",
+                            "FINALIZE": "Finalizing Result"
+                        };
+                        return map[node] || node;
+                    };
+
+                    const label = data.summary || getAgentName(data.step);
 
                     if (existingStep) {
                         // Update existing step if status changed
@@ -40,7 +63,7 @@ export function useRunEvents(runId: string | null) {
                         // Add new step
                         const step: RunStep = {
                             id: data.step, // Use step name as ID for stability
-                            label: data.summary || data.step,
+                            label: label,
                             status: data.status === "DONE" ? "completed" : "current"
                         };
                         addStep(step);
@@ -55,11 +78,24 @@ export function useRunEvents(runId: string | null) {
                     if (["AWAITING_APPROVAL", "PAUSED", "COMPLETED", "FAILED"].includes(data.status)) {
                         const details = await api.getRunArtifacts(runId);
 
-                        // Map artifacts from backend to frontend shape
-                        // NOTE: This mapping depends on exact backend response shape.
-                        // For MVP, we assume backend returns 'artifacts' object.
-                        if (details.artifacts) {
-                            processArtifacts(details.artifacts);
+                        // FIX: Backend returns { run: { artifacts: ... } }
+                        // We need to access details.run.artifacts, not details.artifacts
+                        const artifacts = details.run?.artifacts || details.artifacts;
+
+                        if (artifacts) {
+                            processArtifacts(artifacts);
+
+                            // Optional: Inject assistant message from artifacts if present
+                            // This handles "Insufficient Balance" or "Clarification" text that comes from the run
+                            if (artifacts.assistant_message) {
+                                const addMessage = await import("@/lib/store/chat").then(m => m.useChatStore.getState().addMessage);
+                                addMessage({
+                                    id: Date.now().toString(),
+                                    role: "assistant",
+                                    content: artifacts.assistant_message,
+                                    timestamp: Date.now()
+                                });
+                            }
                         }
                     }
                 }
@@ -109,6 +145,18 @@ export function useRunEvents(runId: string | null) {
                         args: {}
                     }
                 });
+            });
+        }
+        // 3. Needs Input (Low Balance or Clarification)
+        if (artifacts.needs_input) {
+            addArtifact({
+                id: "input-req",
+                type: "input_request",
+                status: "pending",
+                data: {
+                    prompt: "Action Required",
+                    insufficient_balance: artifacts.needs_input.data?.insufficient_balance || false
+                }
             });
         }
     };

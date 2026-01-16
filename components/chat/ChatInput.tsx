@@ -31,7 +31,7 @@ export function ChatInput() {
           onKeyDown={handleKeyDown}
           placeholder="Type your intent..."
           rows={1}
-          className="flex-1 bg-transparent border-none focus:ring-0 text-text-primary px-4 py-3 min-h-[52px] max-h-32 resize-none placeholder:text-text-muted/50 scrollbar-hide"
+          className="flex-1 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-text-primary px-4 py-3 min-h-[52px] max-h-32 resize-none placeholder:text-text-muted/50 scrollbar-hide"
           style={{ height: "auto" }} // Simplification, would use textarea-autosize
         />
         <button

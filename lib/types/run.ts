@@ -24,7 +24,7 @@ export interface TransactionData {
 export interface RunArtifact {
     id: string;
     type: "consensus" | "transaction_request" | "input_request";
-    data: ConsensusData | TransactionData | { prompt: string };
+    data: ConsensusData | TransactionData | { prompt: string; insufficient_balance?: boolean };
     status: "pending" | "approved" | "rejected" | "executed";
 }
 

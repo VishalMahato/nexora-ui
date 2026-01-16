@@ -27,14 +27,15 @@ export function useChat() {
         setStatus("thinking");
 
         try {
-            // 2. Call Backend
+            // 2. Call Backend (with defer_start)
             const response = await api.postChat({
                 message: text,
                 conversation_id: conversationId,
                 chain_id: chainId || 1,
                 wallet_address: address || "0x0000000000000000000000000000000000000000",
                 metadata: {
-                    history: useChatStore.getState().messages // Send chat history context
+                    defer_start: true, // Optimization: Get ID immediately
+                    history: useChatStore.getState().messages
                 }
             });
 
@@ -48,8 +49,9 @@ export function useChat() {
 
             // 4. Handle Run Creation (ACTION mode)
             if (response.mode === "ACTION" && response.run_ref) {
-                console.log("Run started:", response.run_ref.id);
+                console.log("Run created (async):", response.run_ref.id);
                 setActiveRun(response.run_ref.id);
+                // Backend auto-starts background task, so we just listen to events
             }
 
         } catch (error) {
