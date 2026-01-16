@@ -11,6 +11,15 @@ Selected for hackathon velocity, visual impact, and type safety.
 *   **Web3**: **RainbowKit + Wagmi + Viem** - Drop-in wallet connection and type-safe contract interactions.
 *   **Icons**: **Lucide React** - Matching the "Deep Space" aesthetic.
 
+### Why Next.js? (Alternatives Considered)
+
+| Option | Verdict | Reason |
+| :--- | :--- | :--- |
+| **Streamlit** | ❌ Rejected | **Limited UI Control**: Impossible to implement custom "Glassmorphism" CSS, advanced animations (Framer Motion), or pixel-perfect mobile layouts needed for the "Wow" factor. |
+| **React (Vite)** | ❌ Rejected | **Manual Setup**: Requires manual configuration for Routing (`react-router`), SEO/Meta tags, and SSR. Next.js provides these out-of-the-box (Zero-config routing). |
+| **Create React App** | ❌ Rejected | **Deprecated**: No longer recommended by the React team. Slower bundler (Webpack) compared to Next.js/derived tooling. |
+| **Next.js** | ✅ Selected | **The "standard" for Web3**: Fast initial load (Server Components), built-in API proxying (useful for CORS), and easiest integration with libraries like RainbowKit. |
+
 ## 2. Directory Structure (App Router)
 
 ```text
