@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  /* Deep Space Theme */
+  --bg-core: #050510;
+  --bg-surface-glass: rgba(20, 20, 35, 0.4);
+  --bg-surface-elevated: rgba(40, 40, 60, 0.6);
+
+  /* Primary Accents (The "Brain") */
+  --color-primary-glow: #6366F1;
+  --color-primary-core: #818CF8;
+  --color-primary-text: #C7D2FE;
+
+  /* Action Accents */
+  --color-action-success: #10B981;
+  --color-action-warning: #F59E0B;
+  --color-action-danger: #EF4444;
+
+  /* Text */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #475569;
+}
+
+@theme {
+  /* Map CSS variables to Tailwind utilities */
+  --color-bg-core: var(--bg-core);
+  --color-bg-glass: var(--bg-surface-glass);
+  
+  --color-primary-glow: var(--color-primary-glow);
+  --color-primary-core: var(--color-primary-core);
+  --color-primary-text: var(--color-primary-text);
+  
+  --color-action-success: var(--color-action-success);
+  --color-action-warning: var(--color-action-warning);
+  --color-action-danger: var(--color-action-danger);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+/* Custom Utilities */
+@layer utilities {
+  .glass-panel {
+    background: var(--bg-surface-glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  }
+  
+  .glass-input {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .text-glow {
+    text-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+body {
+  background: var(--bg-core);
+  color: var(--text-primary);
+  font-family: var(--font-inter);
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
+  /* Prevent scroll bounce on some devices if needed, or leave it */
+}
