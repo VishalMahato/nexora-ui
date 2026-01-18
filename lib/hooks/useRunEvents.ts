@@ -130,22 +130,61 @@ export function useRunEvents(runId: string | null) {
             });
         }
 
-        // 2. Tx Requests
+        // 2. Execution Plan (Bundled Tx + Metadata)
         if (artifacts.tx_requests && artifacts.tx_requests.length > 0) {
-            artifacts.tx_requests.forEach((tx: any, idx: number) => {
+            // Check if we have richer metadata
+            const hasRichMetadata = !!artifacts.quote || !!artifacts.policy_result;
+
+            if (hasRichMetadata) {
                 addArtifact({
-                    id: `tx-${idx}`,
-                    type: "transaction_request",
+                    id: "exec-plan",
+                    type: "execution_plan",
                     status: "pending",
                     data: {
-                        chain_id: tx.chainId,
-                        contract_address: tx.to,
-                        method: "call", // simplified
-                        value: tx.valueWei,
-                        args: {}
+                        transactions: artifacts.tx_requests.map((tx: any) => ({
+                            chain_id: tx.chainId,
+                            contract_address: tx.to,
+                            method: "executed",
+                            args: {},
+                            value: tx.valueWei,
+                            data: tx.data
+                        })),
+                        quote: artifacts.quote ? {
+                            amountIn: artifacts.quote.amountIn,
+                            amountsOut: artifacts.quote.amountsOut,
+                            minOut: artifacts.quote.minOut,
+                            path: artifacts.quote.path,
+                            routerKey: artifacts.quote.routerKey,
+                            slippageBps: artifacts.quote.slippageBps
+                        } : undefined,
+                        checks: artifacts.policy_result?.checks?.map((c: any) => ({
+                            id: c.id,
+                            status: c.status,
+                            title: c.title,
+                            reason: c.reason
+                        })) || [],
+                        simulation_success: artifacts.simulation?.status === "completed" && artifacts.simulation?.summary?.num_failed === 0,
+                        gas_estimate: artifacts.simulation?.results?.[0]?.gasEstimate
                     }
                 });
-            });
+            } else {
+                // Fallback: Individual cards if no rich metadata (Legacy)
+                artifacts.tx_requests.forEach((tx: any, idx: number) => {
+                    addArtifact({
+                        id: `tx-${idx}`,
+                        type: "transaction_request",
+                        status: "pending",
+                        data: {
+                            chain_id: tx.chainId,
+                            contract_address: tx.to,
+                            method: "call", // simplified
+                            value: tx.valueWei,
+                            args: {},
+                            data: tx.data
+                        }
+                    });
+                });
+            }
         }
         // 3. Needs Input (Low Balance or Clarification)
         if (artifacts.needs_input) {

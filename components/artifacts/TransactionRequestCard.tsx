@@ -26,7 +26,8 @@ export function TransactionRequestCard({ artifact, runId }: TransactionRequestCa
         const hash = await sendTransactionAsync({
             to: data.contract_address as `0x${string}`,
             value: data.value ? BigInt(data.value) : undefined,
-            data: "0x", // TODO: Encode function call data using Viem if needed
+            data: (data.data as `0x${string}`) || "0x",
+            chainId: data.chain_id, // Wagmi handles switching, but this explicit param helps safely
         });
 
         // 2. Notify Backend

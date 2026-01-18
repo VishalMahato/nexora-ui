@@ -4,7 +4,10 @@ import { useRunStore } from "@/lib/store/run";
 import { ConsensusCard } from "@/components/artifacts/ConsensusCard";
 import { RunTimeline } from "@/components/artifacts/RunTimeline";
 import { TransactionRequestCard } from "@/components/artifacts/TransactionRequestCard";
+import { ExecutionPlanCard } from "@/components/artifacts/ExecutionPlanCard";
+import { BalanceAlert } from "@/components/artifacts/BalanceAlert";
 import { Loader2 } from "lucide-react";
+import { ExecutionPlanData } from "@/lib/types/run";
 
 export function RunInspector() {
   const activeRunId = useRunStore((state) => state.activeRunId);
@@ -48,11 +51,32 @@ export function RunInspector() {
            )}
            
            {artifacts.map((artifact) => {
+               // 1. Consensus Card (Always Visible)
                if (artifact.type === "consensus") {
                    return <ConsensusCard key={artifact.id} artifact={artifact} runId={activeRunId} />;
                }
+
+               // Check Flow State: Is consensus approved?
+               const consensusArtifact = artifacts.find(a => a.type === "consensus");
+               const canShowExecution = !consensusArtifact || 
+                                      consensusArtifact.status === "approved" || 
+                                      consensusArtifact.status === "executed";
+
+               if (!canShowExecution && (artifact.type === "execution_plan" || artifact.type === "transaction_request")) {
+                   return null; // Hide until approved
+               }
+
+               if (artifact.type === "execution_plan") {
+                   return <ExecutionPlanCard key={artifact.id} data={artifact.data as ExecutionPlanData} runId={activeRunId} />;
+               }
                if (artifact.type === "transaction_request") {
                    return <TransactionRequestCard key={artifact.id} artifact={artifact} runId={activeRunId} />;
+               }
+               if (artifact.type === "input_request") {
+                   if ((artifact.data as any).insufficient_balance) { // Ensure type safety if needed
+                       return <BalanceAlert key={artifact.id} artifact={artifact} />;
+                   }
+                   return null; 
                }
                return null;
            })}

@@ -32,7 +32,10 @@ export function useChat() {
                 message: text,
                 conversation_id: conversationId,
                 chain_id: chainId || 1,
-                wallet_address: address || "0x0000000000000000000000000000000000000000",
+                // DEMO MODE OVERRIDE
+                wallet_address: process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === "true"
+                    ? (process.env.NEXT_PUBLIC_DEMO_WALLET_ADDRESS || "0x0000000000000000000000000000000000000000")
+                    : (address || "0x0000000000000000000000000000000000000000"),
                 metadata: {
                     defer_start: true, // Optimization: Get ID immediately
                     history: useChatStore.getState().messages
